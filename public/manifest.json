@@ -1,0 +1,20 @@
+{
+  "name": "ViNext-Bootstrap-ts scaffold",
+  "short_name": "ViNext demo",
+  "start_url": ".",
+  "description": "React project scaffold based on TypeScript, ViNext, Bootstrap & Serwist.",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "en-US",
+  "dir": "ltr",
+  "theme_color": "rgba(0,0,0,0.5)",
+  "background_color": "transparent",
+  "icons": [
+    {
+      "src": "https://idea-react.pages.dev/idea-react-logo.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}
