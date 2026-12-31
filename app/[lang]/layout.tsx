@@ -1,18 +1,20 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { PropsWithChildren } from "react";
+import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
+import { notFound } from 'next/navigation';
+import { PropsWithChildren } from 'react';
 
-import { AsyncErrorNotice } from "@/components/AsyncErrorNotice";
-import { I18nProvider } from "@/components/I18nProvider";
-import { Container } from "@/components/Idea-React";
-import { MainNavigator } from "@/components/MainNavigator";
-import { PWAInstall } from "@/components/PWA";
-import { isLanguageCode } from "@/translation/constant";
+import { AsyncErrorNotice } from '@/components/AsyncErrorNotice';
+import { I18nProvider } from '@/components/I18nProvider';
+import { Container } from '@/components/Idea-React';
+import { MainNavigator } from '@/components/MainNavigator';
+import { PWAInstall } from '@/components/PWA';
+import { authService } from '@/service/auth';
+import { isLanguageCode } from '@/translation/constant';
 
 export const metadata: Metadata = {
-  title: "ViNext Bootstrap TypeScript",
-  description: "ViNext, Bootstrap, and Idea React examples",
-  manifest: "/manifest.json",
+  title: 'ViNext Bootstrap TypeScript',
+  description: 'ViNext, Bootstrap, and Idea React examples',
+  manifest: '/manifest.json',
 };
 
 export default async function RootLayout({
@@ -22,6 +24,10 @@ export default async function RootLayout({
   const { lang } = await params;
 
   if (!isLanguageCode(lang)) notFound();
+
+  const session = await authService.getSession(
+    (await cookies()).get(authService.sessionCookie)?.value,
+  );
 
   return (
     <html lang={lang}>
@@ -34,19 +40,13 @@ export default async function RootLayout({
           rel="stylesheet"
           href="https://unpkg.com/bootstrap-icons@1.13.2/font/bootstrap-icons.css"
         />
-        <link
-          rel="stylesheet"
-          href="https://unpkg.com/idea-react@next/dist/style.css"
-        />
-        <link
-          rel="stylesheet"
-          href="https://unpkg.com/mobx-restful-table@next/dist/index.css"
-        />
+        <link rel="stylesheet" href="https://unpkg.com/idea-react@next/dist/style.css" />
+        <link rel="stylesheet" href="https://unpkg.com/mobx-restful-table@next/dist/index.css" />
       </head>
       <body className="bg-body-tertiary">
         <I18nProvider language={lang}>
           <PWAInstall />
-          <MainNavigator language={lang} />
+          <MainNavigator language={lang} username={session?.username} />
 
           <div className="mt-10 pt-8">
             <AsyncErrorNotice />
@@ -55,12 +55,13 @@ export default async function RootLayout({
             </Container>
           </div>
 
-          <Container
-            as="footer"
-            className="py-4 text-center text-body-secondary"
-          >
+          <Container as="footer" className="py-4 text-center text-body-secondary">
             <a href="https://vercel.com" target="_blank" rel="noreferrer">
               Powered by Vercel
+            </a>
+            {' & '}
+            <a href="https://cloudflare.com" target="_blank" rel="noreferrer">
+              CloudFlare
             </a>
           </Container>
         </I18nProvider>

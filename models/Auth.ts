@@ -1,30 +1,30 @@
-import { HTTPError } from "koajax";
+import { HTTPError } from 'koajax';
 
-import { ownClient } from "./Base";
+import { ownClient } from './Base';
 
 export type AuthError =
-  | "auth_invalid"
-  | "auth_invalid_input"
-  | "auth_user_exists"
-  | "auth_rate_limit"
-  | "auth_error";
+  'auth_invalid' | 'auth_invalid_input' | 'auth_user_exists' | 'auth_rate_limit' | 'auth_error';
 
 const authErrors: AuthError[] = [
-  "auth_invalid",
-  "auth_invalid_input",
-  "auth_user_exists",
-  "auth_rate_limit",
-  "auth_error",
+  'auth_invalid',
+  'auth_invalid_input',
+  'auth_user_exists',
+  'auth_rate_limit',
+  'auth_error',
 ];
 
 export class AuthModel {
+  async signOut() {
+    await ownClient.post('auth/signOut');
+  }
+
   async authenticate(
     username: string,
     password: string,
-    registering: boolean,
+    signingUp: boolean,
   ): Promise<AuthError | undefined> {
     try {
-      await ownClient.post(`auth/${registering ? "register" : "login"}`, {
+      await ownClient.post(`auth/${signingUp ? 'signUp' : 'signIn'}`, {
         username,
         password,
       });
@@ -36,11 +36,8 @@ export class AuthModel {
         throw error;
 
       const body: unknown = error.response.body;
-      const code =
-        body && typeof body === "object" && "error" in body
-          ? body.error
-          : undefined;
-      return authErrors.find((item) => item === code) ?? "auth_error";
+      const code = body && typeof body === 'object' && 'error' in body ? body.error : undefined;
+      return authErrors.find(item => item === code) ?? 'auth_error';
     }
   }
 }

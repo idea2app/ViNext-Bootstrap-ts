@@ -1,6 +1,6 @@
 {
   "name": "@idea2app/vinext-bootstrap-ts",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.31.0",
@@ -55,11 +55,24 @@
     "cf": "latest",
     "dotenv": "^18.0.10",
     "drizzle-kit": "^0.31.11",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1",
     "nitro": "^3.0.26123000",
+    "prettier": "^3.10.3",
     "typescript": "latest",
     "vite": "^8.4.6"
   },
+  "prettier": {
+    "singleQuote": true,
+    "arrowParens": "avoid",
+    "printWidth": 100
+  },
+  "lint-staged": {
+    "*.{html,md,mdx,css,less,json,js,jsx,ts,tsx}": "prettier --write"
+  },
   "scripts": {
+    "prepare": "husky",
+    "test": "lint-staged",
     "dev": "vite dev",
     "build": "vite build",
     "start": "vinext start",

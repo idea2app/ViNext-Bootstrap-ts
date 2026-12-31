@@ -1,13 +1,13 @@
-import { timingSafeEqual } from "node:crypto";
-import { scryptAsync } from "@noble/hashes/scrypt.js";
-import { bytesToHex, hexToBytes } from "@noble/hashes/utils.js";
-import { and, eq, gt, sql } from "drizzle-orm";
+import { timingSafeEqual } from 'node:crypto';
+import { scryptAsync } from '@noble/hashes/scrypt.js';
+import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js';
+import { and, eq, gt, sql } from 'drizzle-orm';
 
-import { database } from "@/database";
-import { authAttempts, sessions, users } from "@/database/schema";
+import { database } from '@/database';
+import { authAttempts, sessions, users } from '@/database/schema';
 
 export class AuthService {
-  readonly sessionCookie = "auth_session";
+  readonly sessionCookie = 'auth_session';
   private readonly sessionDuration = 7 * 24 * 60 * 60;
 
   private randomHex(length: number) {
@@ -16,9 +16,7 @@ export class AuthService {
 
   private async tokenHash(token: string) {
     return bytesToHex(
-      new Uint8Array(
-        await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)),
-      ),
+      new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))),
     );
   }
 
@@ -48,11 +46,15 @@ export class AuthService {
     return session ?? null;
   }
 
-  async authenticate(
-    action: "register" | "login",
-    username: string,
-    password: string,
-  ) {
+  async signOut(token?: string) {
+    if (!token || !/^[0-9a-f]{64}$/.test(token)) return;
+
+    await database()
+      .delete(sessions)
+      .where(eq(sessions.tokenHash, await this.tokenHash(token)));
+  }
+
+  async authenticate(action: 'signUp' | 'signIn', username: string, password: string) {
     const db = database();
     const now = new Date();
     const expiresAt = new Date(now.getTime() + 10 * 60 * 1000);
@@ -67,10 +69,10 @@ export class AuthService {
         },
       })
       .returning();
-    if (attempt.count > 10) return { error: "auth_rate_limit" } as const;
+    if (attempt.count > 10) return { error: 'auth_rate_limit' } as const;
 
     let userId: string;
-    if (action === "register") {
+    if (action === 'signUp') {
       const salt = this.randomHex(16);
       const [user] = await db
         .insert(users)
@@ -82,20 +84,17 @@ export class AuthService {
         })
         .onConflictDoNothing({ target: users.username })
         .returning({ id: users.id });
-      if (!user) return { error: "auth_user_exists" } as const;
+      if (!user) return { error: 'auth_user_exists' } as const;
       userId = user.id;
     } else {
-      const [user] = await db
-        .select()
-        .from(users)
-        .where(eq(users.username, username));
+      const [user] = await db.select().from(users).where(eq(users.username, username));
       const hash = await this.passwordHash(
         password,
-        user?.passwordSalt ?? "00000000000000000000000000000000",
+        user?.passwordSalt ?? '00000000000000000000000000000000',
       );
-      const expected = user?.passwordHash ?? "0".repeat(64);
+      const expected = user?.passwordHash ?? '0'.repeat(64);
       if (!timingSafeEqual(hexToBytes(hash), hexToBytes(expected)) || !user)
-        return { error: "auth_invalid" } as const;
+        return { error: 'auth_invalid' } as const;
       userId = user.id;
     }
     await db.delete(authAttempts).where(eq(authAttempts.username, username));
@@ -108,8 +107,8 @@ export class AuthService {
     return { token } as const;
   }
 
-  sessionHeader(token: string, secure: boolean) {
-    return `${this.sessionCookie}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${this.sessionDuration}${secure ? "; Secure" : ""}`;
+  sessionHeader(token: string, secure: boolean, maxAge = this.sessionDuration) {
+    return `${this.sessionCookie}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure ? '; Secure' : ''}`;
   }
 }
 
