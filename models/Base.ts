@@ -1,9 +1,9 @@
 import "core-js/full/array/from-async";
 
 import { HTTPClient } from "koajax";
-import { RepositoryModel } from "mobx-github";
+import { githubClient, RepositoryModel } from "mobx-github";
 
-import { API_Host } from "./configuration";
+import { API_Host, GITHUB_TOKEN } from "./configuration";
 
 export const loadImage = (path: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
@@ -18,6 +18,15 @@ export const loadImage = (path: string) =>
 export const ownClient = new HTTPClient({
   baseURI: `${API_Host}/api/`,
   responseType: "json",
+});
+
+githubClient.use(({ request }, next) => {
+  request.headers = {
+    "User-Agent": "ViNext-Bootstrap",
+    ...(GITHUB_TOKEN ? { Authorization: `Bearer ${GITHUB_TOKEN}` } : {}),
+    ...request.headers,
+  };
+  return next();
 });
 
 export const repositoryStore = new RepositoryModel("idea2app");
