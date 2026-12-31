@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, CardText, CardTitle, Col, Row } from "idea-react";
+import { Card, CardText, CardTitle, Col, Row, Stack } from "idea-react";
 import { observer } from "mobx-react";
 
 import { HomeProjects } from "./HomeProjects";
@@ -12,7 +12,7 @@ const HomePage = observer(() => {
   const { t } = i18n;
 
   return (
-    <>
+    <Stack gap={10} className="my-10">
       <h1 className="m-0 text-center">
         {t("welcome_to")}
         <a
@@ -43,10 +43,10 @@ const HomePage = observer(() => {
         ))}
       </Row>
 
-      <h2 className="my-4 text-center">{t("upstream_projects")}</h2>
+      <h2 className="m-0 text-center">{t("upstream_projects")}</h2>
 
       <HomeProjects />
-    </>
+    </Stack>
   );
 });
 export default HomePage;

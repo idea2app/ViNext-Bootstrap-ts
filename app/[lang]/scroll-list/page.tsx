@@ -1,4 +1,4 @@
-import ScrollListExample from "./ScrollListExample";
+import ScrollListExample from "./Client";
 import { pageMetadata } from "@/lib/metadata";
 import { repositoryStore } from "@/models/Base";
 

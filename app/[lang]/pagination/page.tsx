@@ -1,4 +1,4 @@
-import PaginationExample from "./Example";
+import PaginationExample from "./Client";
 import { pageMetadata } from "@/lib/metadata";
 import { createI18nStore } from "@/translation";
 import { defaultLocale, isLanguageCode } from "@/translation/constant";
