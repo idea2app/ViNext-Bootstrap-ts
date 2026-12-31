@@ -1,5 +1,4 @@
-export function GET() {
-  return Response.json({
-    message: "Hello from vinext on Cloudflare Workers",
+export const GET = () =>
+  Response.json({
+    message: "Hello from ViNext on Cloudflare Workers",
   });
-}

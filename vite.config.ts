@@ -5,14 +5,9 @@ import { imagesOptimizer } from "@vinext/cloudflare/images/images-optimizer";
 
 export default defineConfig({
   plugins: [
-    vinext({
-      images: { optimizer: imagesOptimizer() },
-    }),
+    vinext({ images: { optimizer: imagesOptimizer() } }),
     cloudflare({
-      viteEnvironment: {
-        name: "rsc",
-        childEnvironments: ["ssr"],
-      },
+      viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] },
     }),
   ],
 });
