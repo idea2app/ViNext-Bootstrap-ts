@@ -64,6 +64,17 @@ The `app/api` directory is mapped to `/api/*`. Route handlers are defined in `ro
 
 The examples are available under `/en-US`, `/zh-CN`, and `/zh-TW`. Requests without a language prefix are redirected according to `Accept-Language`.
 
+The pagination example requires registration or sign-in with a username and password. It stores users and sessions in Neon Postgres via Drizzle. After linking the Neon project and pulling its variables into `.env.local`, apply the checked-in migrations before running the app:
+
+```shell
+pnpx neon@latest deploy
+pnpm exec drizzle-kit migrate
+```
+
+The application uses `DATABASE_URL` for pooled connections; migrations prefer `DATABASE_URL_UNPOOLED`. For Cloudflare Workers, configure `DATABASE_URL` as a Worker secret; for Vercel, configure it as a server environment variable. Do not commit the environment files or credentials. Test schema changes on a Neon branch before applying migrations to production.
+
+The authentication flow is a simple example, not a complete production identity system. It does not provide password recovery or account administration.
+
 Articles live under `articles/`, with each Markdown or MDX file's assets in a same-named directory beside it. Article routes and the index are discovered at build time, so the content remains usable by other static-site generators.
 
 Production builds include a service worker and web app manifest for PWA installation.
@@ -106,7 +117,7 @@ pnpm deploy
 
 - `pnpm dev` starts the ViNext dev server.
 - `pnpm build` builds the Cloudflare Worker output.
-- `pnpm start` previews the built Worker locally.
+- `pnpm start` invokes `vinext start`; use `pnpm exec vite preview` to preview a Cloudflare Worker build.
 - `pnpm deploy` deploys the Cloudflare Worker.
 
 [1]: https://react.dev/

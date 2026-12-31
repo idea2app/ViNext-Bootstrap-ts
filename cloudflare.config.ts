@@ -14,6 +14,10 @@ export default defineConfig({
       notFoundHandling: "none",
       runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*", "!/sw.js"],
     },
-    env: { ASSETS: bindings.assets(), IMAGES: bindings.images() },
+    env: {
+      ASSETS: bindings.assets(),
+      IMAGES: bindings.images(),
+      DATABASE_URL: bindings.secret(),
+    },
   })),
 });
