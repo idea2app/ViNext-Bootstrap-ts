@@ -100,6 +100,9 @@ The deployment workflow runs on branch pushes and manual dispatches. It deploys 
 - Cloudflare Workers: add the `CLOUDFLARE_API_TOKEN` secret and set `CLOUDFLARE_ACCOUNT_ID` as a repository variable. The token must have permission to deploy Workers and previews to that account.
 
 Missing credentials skip only that provider.
+For a branch with an open pull request, deployment results are published in one
+comment that is updated on subsequent pushes. Failed or skipped deployments
+are reported alongside successful preview links.
 
 ### Vercel
 
