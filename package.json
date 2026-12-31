@@ -22,6 +22,7 @@
     "@vitejs/plugin-react": "latest",
     "@vitejs/plugin-rsc": "^0.5.41",
     "cf": "latest",
+    "nitro": "^3.0.26123000",
     "typescript": "latest",
     "vite": "^8.4.6"
   },
