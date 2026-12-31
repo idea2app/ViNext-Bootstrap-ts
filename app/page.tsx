@@ -1,75 +1,84 @@
+import {
+  Button,
+  Card,
+  CardText,
+  CardTitle,
+  Container,
+  Row,
+  Col,
+  TypeEcho,
+} from "../components/Idea-React";
+
 const links = [
   { href: "https://github.com/cloudflare/vinext", label: "ViNext" },
   { href: "https://developers.cloudflare.com/workers/", label: "Workers" },
 ];
 
+const steps = [
+  {
+    title: "Develop",
+    description: "Run the ViNext dev server locally.",
+    command: "pnpm dev",
+  },
+  {
+    title: "Build",
+    description: "Create Worker-ready production output.",
+    command: "pnpm build",
+  },
+  {
+    title: "Deploy",
+    description: "Ship the generated Worker with cf.",
+    command: "pnpm deploy",
+  },
+];
+
 export default function Home() {
   return (
-    <main className="min-h-screen bg-slate-50 px-6 py-10 text-slate-950">
-      <section className="mx-auto flex max-w-4xl flex-col gap-8">
-        <div className="flex flex-col gap-4">
-          <p className="text-sm font-semibold uppercase tracking-wide text-orange-600">
+    <Container className="py-5">
+      <section className="mx-auto" style={{ maxWidth: "56rem" }}>
+        <header className="mb-5">
+          <p className="small text-uppercase fw-semibold text-primary mb-3">
             ViNext + Cloudflare Workers
           </p>
-          <h1 className="max-w-2xl text-4xl font-semibold leading-tight sm:text-5xl">
+          <h1 className="display-5 fw-semibold lh-sm mb-3">
             Build Next.js-style apps with Vite and deploy them to the edge.
           </h1>
-          <p className="max-w-2xl text-lg leading-8 text-slate-700">
-            This App Router project is wired for ViNext, Tailwind CSS, and
-            Cloudflare Workers.
+          <p className="lead text-body-secondary mb-0">
+            This App Router project is wired for ViNext, Bootstrap, Idea React,
+            and Cloudflare Workers.
           </p>
-        </div>
+        </header>
 
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-lg border border-slate-200 bg-white p-5">
-            <h2 className="font-semibold">Develop</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-600">
-              Run the ViNext dev server locally.
-            </p>
-            <code className="mt-4 block rounded bg-slate-100 px-3 py-2 text-sm">
-              pnpm run dev
-            </code>
-          </div>
-          <div className="rounded-lg border border-slate-200 bg-white p-5">
-            <h2 className="font-semibold">Build</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-600">
-              Create Worker-ready production output.
-            </p>
-            <code className="mt-4 block rounded bg-slate-100 px-3 py-2 text-sm">
-              pnpm run build
-            </code>
-          </div>
-          <div className="rounded-lg border border-slate-200 bg-white p-5">
-            <h2 className="font-semibold">Deploy</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-600">
-              Ship the generated Worker with cf.
-            </p>
-            <code className="mt-4 block rounded bg-slate-100 px-3 py-2 text-sm">
-              pnpm run deploy
-            </code>
-          </div>
-        </div>
+        <Row className="g-4" md={3}>
+          {steps.map(({ title, description, command }) => (
+            <Col key={title}>
+              <Card className="h-100" body>
+                <CardTitle>{title}</CardTitle>
+                <CardText>{description}</CardText>
+                <TypeEcho text={command} />
+              </Card>
+            </Col>
+          ))}
+        </Row>
 
-        <nav className="flex flex-wrap gap-3">
+        <nav className="d-flex flex-wrap gap-2 mt-4">
           {links.map(({ href, label }) => (
-            <a
-              className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-100"
+            <Button
+              variant="outline"
+              theme="primary"
               href={href}
               key={href}
               rel="noreferrer"
               target="_blank"
             >
               {label}
-            </a>
+            </Button>
           ))}
-          <a
-            className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-100"
-            href="/api/hello"
-          >
+          <Button href="/api/hello" theme="primary" variant="solid">
             API route
-          </a>
+          </Button>
         </nav>
       </section>
-    </main>
+    </Container>
   );
 }
