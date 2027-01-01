@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /en-US/oauth/
+Disallow: /zh-CN/oauth/
+Disallow: /zh-TW/oauth/

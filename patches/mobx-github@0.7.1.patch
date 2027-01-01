@@ -1,0 +1,14 @@
+diff --git a/dist/index.esm.js b/dist/index.esm.js
+index 2affbb73f54a991b1d4fdf839cfef272c2acdaf5..799b6f18e2e19a62c9e0d223a1afb55daae91f5d 100644
+--- a/dist/index.esm.js
++++ b/dist/index.esm.js
+@@ -2,7 +2,8 @@ import {HTTPClient as $42h8L$HTTPClient} from "koajax";
+ import {observable as $42h8L$observable, computed as $42h8L$computed} from "mobx";
+ import {BaseModel as $42h8L$BaseModel, toggle as $42h8L$toggle, Stream as $42h8L$Stream, ListModel as $42h8L$ListModel} from "mobx-restful";
+ import {buildURLData as $42h8L$buildURLData, averageOf as $42h8L$averageOf, groupBy as $42h8L$groupBy, encodeBase64 as $42h8L$encodeBase64, makeArray as $42h8L$makeArray} from "web-utility";
+-import {memoize as $42h8L$memoize} from "lodash";
++import $42h8L$lodash from "lodash";
++const $42h8L$memoize = $42h8L$lodash.memoize;
+ 
+ 
+ function $parcel$export(e, n, v, s) {

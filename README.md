@@ -87,6 +87,26 @@ pnpm exec drizzle-kit migrate
 
 The authentication flow is a simple example, not a complete production identity system. Signing out clears the browser cookie but does not revoke a copied token, which remains valid until it expires after seven days. Rotating `JWT_SECRET` invalidates all existing tokens. It does not provide password recovery or account administration.
 
+#### MCP and OAuth
+
+Configure `OAUTH_ISSUER` and apply all checked-in migrations before connecting an MCP client.
+Set the issuer to the deployment's HTTPS origin without a trailing slash (HTTP is allowed only for
+loopback development). Each deployment, including previews, needs its own matching issuer.
+Never derive it from an untrusted request host.
+
+Connect an MCP client to `<OAUTH_ISSUER>/api/mcp` using Streamable HTTP. The client can discover
+the authorization server and register as a public client, then sign in with an existing user account
+and approve the `repositories:read` permission. The `list_github_repositories` tool lists public
+idea2app repositories in pages of 1–100 results, returning `nextPage` when more results exist.
+
+The server supports dynamic registration with HTTPS or loopback HTTP redirect URIs, authorization
+code flow with S256 PKCE, and rotating refresh tokens. It does not support client ID metadata
+documents (CIMD) or confidential clients. Signing out does not revoke OAuth access or refresh
+tokens; access tokens expire after one hour and refresh tokens after 30 days.
+
+Agent discovery is available through `/llms.txt`, `/.well-known/mcp/server-card.json`, and
+`/.well-known/agent-skills/`; the GitHub repository skill is published there as `SKILL.md`.
+
 ### Third-party services
 
 The repository examples use the public GitHub API and are subject to its rate limits. The editor uploads selected images to the public Escuela JS demo upload service; do not use it for private images.
@@ -109,13 +129,14 @@ You can check out [the ViNext GitHub repository][27] - your feedback and contrib
 | `DATABASE_URL`                       | `.env.local` | ✓      | Pooled Neon connection string.        |
 | `DATABASE_URL_UNPOOLED`              | `.env.local` |        | Optional direct migration connection. |
 | `JWT_SECRET`                         | `.env.local` | ✓      | JWT signing secret.                   |
+| `OAUTH_ISSUER`                       | `.env.local` | ✓      | Public origin for OAuth and MCP.      |
 | `GITHUB_TOKEN`                       | `.env.local` | ✓      | Optional GitHub API token.            |
 | `VERCEL_TOKEN`                       | -            | ✓      | Vercel deployment credential.         |
 | `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | -            | ✓      | Vercel project identifiers.           |
 | `CLOUDFLARE_API_TOKEN`               | -            | ✓      | Cloudflare deployment credential.     |
 | `CLOUDFLARE_ACCOUNT_ID`              | -            | ✓      | Cloudflare account identifier.        |
 
-✓ marks values to configure online when the corresponding feature or provider is used; optional values are only needed when customizing the example. Configure `DATABASE_URL` and `JWT_SECRET` as Worker secrets for each Cloudflare environment and preview, or as Vercel server environment variables. Generate `JWT_SECRET` with `openssl rand -base64 32` or another secure generator; it must contain at least 32 bytes.
+✓ marks values to configure online when the corresponding feature or provider is used; optional values are only needed when customizing the example. Configure `DATABASE_URL`, `JWT_SECRET`, and `OAUTH_ISSUER` as Worker secrets for each Cloudflare environment and preview, or as Vercel server environment variables. Generate `JWT_SECRET` with `openssl rand -base64 32` or another secure generator; it must contain at least 32 bytes.
 
 `DATABASE_URL_UNPOOLED` is used for migrations and falls back to `DATABASE_URL`. Configure deployment credentials in [GitHub actions](#github-actions).
 
