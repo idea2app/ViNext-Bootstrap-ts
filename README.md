@@ -85,7 +85,11 @@ pnpx neon@latest deploy
 pnpm exec drizzle-kit migrate
 ```
 
+After signing in with a password, visit the user profile to register a passkey. The sign-in form then supports passwordless WebAuthn login. Set `WEBAUTHN_ORIGIN` to the exact public HTTPS origin (for local development, `http://localhost:5173` is supported) and apply all migrations. Passkeys are tied to the configured origin and hostname; changing either can make existing credentials unusable.
+
 The authentication flow is a simple example, not a complete production identity system. Signing out clears the browser cookie but does not revoke a copied token, which remains valid until it expires after seven days. Rotating `JWT_SECRET` invalidates all existing tokens. It does not provide password recovery or account administration.
+
+The localized profile page (`/[lang]/user/me`) provides passkey management, and the sign-in form supports passkey authentication. The frontend uses `@simplewebauthn/browser` and expects the following WebAuthn API: POST JSON to `/api/webauthn/registrationOptions` and `/api/webauthn/authenticationOptions` returns `{ options }`; POST the browser response JSON directly to `registration` or `authentication` (the latter sets the session cookie). POST `list` returns `{ credentials: [{ id, aaguid, deviceType, backedUp, createdAt }] }`, and POST `delete` accepts `{ id }`. The options, list, registration, and delete requests use the current session where required. WebAuthn requires a secure context (HTTPS or localhost).
 
 ### Third-party services
 
@@ -109,13 +113,14 @@ You can check out [the ViNext GitHub repository][27] - your feedback and contrib
 | `DATABASE_URL`                       | `.env.local` | ✓      | Pooled Neon connection string.        |
 | `DATABASE_URL_UNPOOLED`              | `.env.local` |        | Optional direct migration connection. |
 | `JWT_SECRET`                         | `.env.local` | ✓      | JWT signing secret.                   |
+| `WEBAUTHN_ORIGIN`                    | `.env.local` | ✓      | Exact public origin for passkeys.     |
 | `GITHUB_TOKEN`                       | `.env.local` | ✓      | Optional GitHub API token.            |
 | `VERCEL_TOKEN`                       | -            | ✓      | Vercel deployment credential.         |
 | `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | -            | ✓      | Vercel project identifiers.           |
 | `CLOUDFLARE_API_TOKEN`               | -            | ✓      | Cloudflare deployment credential.     |
 | `CLOUDFLARE_ACCOUNT_ID`              | -            | ✓      | Cloudflare account identifier.        |
 
-✓ marks values to configure online when the corresponding feature or provider is used; optional values are only needed when customizing the example. Configure `DATABASE_URL` and `JWT_SECRET` as Worker secrets for each Cloudflare environment and preview, or as Vercel server environment variables. Generate `JWT_SECRET` with `openssl rand -base64 32` or another secure generator; it must contain at least 32 bytes.
+✓ marks values to configure online when the corresponding feature or provider is used; optional values are only needed when customizing the example. Configure `DATABASE_URL`, `JWT_SECRET` and `WEBAUTHN_ORIGIN` for each Cloudflare environment and preview, or as Vercel server environment variables. Generate `JWT_SECRET` with `openssl rand -base64 32` or another secure generator; it must contain at least 32 bytes.
 
 `DATABASE_URL_UNPOOLED` is used for migrations and falls back to `DATABASE_URL`. Configure deployment credentials in [GitHub actions](#github-actions).
 

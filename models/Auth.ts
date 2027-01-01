@@ -4,6 +4,10 @@ import { BaseModel, toggle } from 'mobx-restful';
 import { authErrorFromResponse } from './AuthError';
 import { ownClient } from './Base';
 
+type AuthenticationOptions = Parameters<
+  typeof import('@simplewebauthn/browser').startAuthentication
+>[0]['optionsJSON'];
+
 export class AuthModel extends BaseModel {
   @toggle('uploading')
   async signOut() {
@@ -13,6 +17,19 @@ export class AuthModel extends BaseModel {
   @toggle('uploading')
   async authenticate(username: string, password: string, signingUp: boolean) {
     await this.request(signingUp ? 'signUp' : 'signIn', { username, password });
+  }
+
+  @toggle('uploading')
+  async signInWebAuthn() {
+    const { startAuthentication } = await import('@simplewebauthn/browser');
+    const { body } = await ownClient.post<{ options: AuthenticationOptions }>(
+      'webauthn/authenticationOptions',
+      {},
+    );
+    if (!body?.options) throw new Error('Missing WebAuthn authentication options');
+
+    const response = await startAuthentication({ optionsJSON: body.options });
+    await ownClient.post('webauthn/authentication', response);
   }
 
   private async request(

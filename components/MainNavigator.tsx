@@ -96,7 +96,7 @@ export class MainNavigator extends ObservedComponent<
             <div className="d-flex gap-3">
               <LightSwitch className="my-3 my-sm-0 mx-sm-3" />
               <LanguageMenu language={language} />
-              {username && <UserMenu username={username} />}
+              {username && <UserMenu username={username} language={language} />}
             </div>
           </Drawer>
         </Container>

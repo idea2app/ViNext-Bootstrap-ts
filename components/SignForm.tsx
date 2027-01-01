@@ -86,6 +86,19 @@ export class SignForm extends Component {
     }
   };
 
+  signInWebAuthn = async () => {
+    if (this.store.uploading) return;
+
+    this.setError();
+    try {
+      await this.store.signInWebAuthn();
+      window.location.reload();
+    } catch (error) {
+      console.error('Passkey sign in failed:', error);
+      this.setError(new AuthenticationFailedError());
+    }
+  };
+
   renderSignIn() {
     const { t } = this.context!;
     const { username, password, signingUp, error } = this;
@@ -161,6 +174,16 @@ export class SignForm extends Component {
           <Button type="button" variant="link" disabled={uploading > 0} onClick={this.toggleMode}>
             {t(signingUp ? 'auth_signIn' : 'auth_signUp')}
           </Button>
+          {!signingUp && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={uploading > 0}
+              onClick={this.signInWebAuthn}
+            >
+              {t('webauthn_signIn')}
+            </Button>
+          )}
         </Stack>
       </Form>
     );

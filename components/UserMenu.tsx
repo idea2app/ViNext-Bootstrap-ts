@@ -9,7 +9,7 @@ import { AuthModel } from '@/models/Auth';
 import { I18nContext } from './I18nProvider';
 
 @observer
-export default class UserMenu extends Component<{ username: string }> {
+export default class UserMenu extends Component<{ username: string; language: string }> {
   static contextType = I18nContext;
   declare context: ContextType<typeof I18nContext>;
 
@@ -21,6 +21,10 @@ export default class UserMenu extends Component<{ username: string }> {
   setErrorMessage = (message: string) => (this.errorMessage = message);
 
   select = async (value: string | string[]) => {
+    if (value === 'profile') {
+      window.location.assign(`/${this.props.language}/user/me`);
+      return;
+    }
     if (value !== 'signOut' || this.store.uploading) return;
 
     this.setErrorMessage('');
@@ -49,6 +53,7 @@ export default class UserMenu extends Component<{ username: string }> {
           disabled={uploading > 0}
           onChange={this.select}
         >
+          <ComboboxOption value="profile">{t('auth_profile')}</ComboboxOption>
           <ComboboxOption value="signOut">{t('auth_signOut')}</ComboboxOption>
         </ButtonCombobox>
         {errorMessage && <Alert theme="danger">{errorMessage}</Alert>}
