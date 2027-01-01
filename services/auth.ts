@@ -1,10 +1,11 @@
 import { timingSafeEqual } from 'node:crypto';
 import { scryptAsync } from '@noble/hashes/scrypt.js';
 import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js';
-import { and, eq, gt, sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
+import { errors, jwtVerify, SignJWT } from 'jose';
 
 import { database } from '@/database';
-import { authAttempts, sessions, users } from '@/database/schema';
+import { authAttempts, users } from '@/database/schema';
 import {
   AuthRateLimitError,
   InvalidCredentialsError,
@@ -19,10 +20,15 @@ export class AuthService {
   private randomHex = (length: number) =>
     bytesToHex(crypto.getRandomValues(new Uint8Array(length)));
 
-  private tokenHash = async (token: string) =>
-    bytesToHex(
-      new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))),
-    );
+  private get signingKey() {
+    const secret = process.env.JWT_SECRET;
+
+    if (!secret || new TextEncoder().encode(secret).length < 32)
+      throw new Error('JWT_SECRET must be at least 32 bytes.');
+
+    return new TextEncoder().encode(secret);
+  }
+
   private passwordHash = async (password: string, salt: string) =>
     bytesToHex(
       await scryptAsync(password, hexToBytes(salt), {
@@ -33,28 +39,27 @@ export class AuthService {
       }),
     );
   async getSession(token?: string) {
-    if (!token || !/^[0-9a-f]{64}$/.test(token)) return null;
+    if (!token) return null;
 
-    const [session] = await database
-      .select({ username: users.username })
-      .from(sessions)
-      .innerJoin(users, eq(users.id, sessions.userId))
-      .where(
-        and(
-          eq(sessions.tokenHash, await this.tokenHash(token)),
-          gt(sessions.expiresAt, new Date()),
-        ),
-      );
-    return session ?? null;
-  }
+    const key = this.signingKey;
+    try {
+      const { payload } = await jwtVerify(token, key, {
+        algorithms: ['HS256'],
+        requiredClaims: ['sub', 'username', 'iat', 'exp'],
+        maxTokenAge: this.sessionDuration,
+      });
+      return payload.sub && typeof payload.username === 'string'
+        ? { username: payload.username }
+        : null;
+    } catch (error) {
+      if (error instanceof errors.JOSEError) return null;
 
-  async signOut(token?: string) {
-    if (!token || !/^[0-9a-f]{64}$/.test(token)) return;
-
-    await database.delete(sessions).where(eq(sessions.tokenHash, await this.tokenHash(token)));
+      throw error;
+    }
   }
 
   async authenticate(action: 'signUp' | 'signIn', username: string, password: string) {
+    const key = this.signingKey;
     const now = new Date();
     const expiresAt = new Date(now.getTime() + 10 * Minute);
     const [attempt] = await database
@@ -101,13 +106,12 @@ export class AuthService {
     }
     await database.delete(authAttempts).where(eq(authAttempts.username, username));
 
-    const token = this.randomHex(32);
-
-    await database.insert(sessions).values({
-      tokenHash: await this.tokenHash(token),
-      userId,
-      expiresAt: new Date(Date.now() + this.sessionDuration * 1000),
-    });
+    const token = await new SignJWT({ username })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setSubject(userId)
+      .setIssuedAt()
+      .setExpirationTime(`${this.sessionDuration}s`)
+      .sign(key);
     return { token } as const;
   }
 

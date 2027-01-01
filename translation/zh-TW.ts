@@ -18,7 +18,6 @@ export default {
   auth_username_invalid: '使用者名稱須為 3–30 位英文字母、數字或底線。',
   auth_password_invalid: '密碼須為 8–128 位。',
   auth_invalid: '使用者名稱或密碼錯誤。',
-  auth_invalid_input: '使用者名稱須為 3–30 位英文字母、數字或底線，密碼須為 8–128 位。',
   auth_user_exists: '此使用者名稱已被註冊。',
   auth_rate_limit: '嘗試次數過多，請稍後再試。',
   auth_error: '認證失敗，請重試。',

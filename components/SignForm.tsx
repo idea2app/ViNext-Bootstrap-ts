@@ -175,8 +175,13 @@ export class SignForm extends Component {
       <Container as={Stack} gap={7} className="py-4" style={{ maxWidth: '28rem' }}>
         <h1 className="text-center mb-0">{t(signingUp ? 'auth_signUp' : 'auth_signIn')}</h1>
 
-        {error && !usernameTaken && <Alert theme="danger">{t(error.code)}</Alert>}
-
+        {error && !usernameTaken && (
+          <Alert theme="danger">
+            {error.code === 'auth_invalid_input'
+              ? `${t('auth_username_invalid')} ${t('auth_password_invalid')}`
+              : t(error.code)}
+          </Alert>
+        )}
         {this.renderSignIn()}
       </Container>
     );

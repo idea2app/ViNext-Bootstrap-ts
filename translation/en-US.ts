@@ -18,8 +18,6 @@ export default {
   auth_username_invalid: 'Use 3–30 letters, numbers or underscores.',
   auth_password_invalid: 'Use a password of 8–128 characters.',
   auth_invalid: 'Incorrect username or password.',
-  auth_invalid_input:
-    'Use 3–30 letters, numbers or underscores and a password of 8–128 characters.',
   auth_user_exists: 'This username is already in use.',
   auth_rate_limit: 'Too many attempts. Please try again later.',
   auth_error: 'Authentication failed. Please try again.',

@@ -78,14 +78,14 @@ The `app/api` directory is mapped to `/api/*`. Route handlers are defined in `ro
 
 #### Authentication
 
-The pagination example requires sign-up or sign-in with a username and password. Its authentication endpoints are `/api/auth/signUp`, `/api/auth/signIn`, and `/api/auth/signOut`. It stores users and sessions in Neon Postgres via Drizzle. After linking the Neon project and pulling its variables into `.env.local`, apply the checked-in migrations before running the app:
+The pagination example requires sign-up or sign-in with a username and password. Its authentication endpoints are `/api/auth/signUp`, `/api/auth/signIn`, and `/api/auth/signOut`. It stores users and rate limits in Neon Postgres via Drizzle and keeps a signed JWT in an HttpOnly cookie. After linking the Neon project and pulling its variables into `.env.local`, configure `JWT_SECRET` and apply the checked-in initial migration to an empty database before running the app:
 
 ```shell
 pnpx neon@latest deploy
 pnpm exec drizzle-kit migrate
 ```
 
-The authentication flow is a simple example, not a complete production identity system. Signed-in users can sign out from the navigation menu. It does not provide password recovery or account administration.
+The authentication flow is a simple example, not a complete production identity system. Signing out clears the browser cookie but does not revoke a copied token, which remains valid until it expires after seven days. Rotating `JWT_SECRET` invalidates all existing tokens. It does not provide password recovery or account administration.
 
 ### Third-party services
 
@@ -104,21 +104,22 @@ You can check out [the ViNext GitHub repository][27] - your feedback and contrib
 
 ### Environment variables
 
-| Name                                 | File         | Description                                                                                                                                                         |
-| ------------------------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`                       | `.env.local` | Required at startup. Use the pooled Neon connection string; configure it as a Worker secret for each Cloudflare preview or as a Vercel server environment variable. |
-| `DATABASE_URL_UNPOOLED`              | `.env.local` | Optional direct Neon connection string for migrations; falls back to `DATABASE_URL`.                                                                                |
-| `NEXT_PUBLIC_SITE_NAME`              | `.env.local` | Optional site name; defaults to `ViNext Bootstrap`.                                                                                                                 |
-| `NEXT_PUBLIC_SITE_SUMMARY`           | `.env.local` | Optional site summary; currently declared but unused.                                                                                                               |
-| `GITHUB_TOKEN`                       | `.env.local` | Optional GitHub API token. Do not expose a credential to browser code or commit it.                                                                                 |
-| `VERCEL_URL`                         | -            | Deployment hostname, supplied by Vercel.                                                                                                                            |
-| `VERCEL`                             | -            | Set by Vercel or the deployment workflow to select the Vercel build.                                                                                                |
-| `VERCEL_TOKEN`                       | -            | GitHub Actions secret required for Vercel deployment.                                                                                                               |
-| `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | -            | GitHub Actions variables required for Vercel deployment.                                                                                                            |
-| `CLOUDFLARE_API_TOKEN`               | -            | GitHub Actions secret required for Cloudflare deployment.                                                                                                           |
-| `CLOUDFLARE_ACCOUNT_ID`              | -            | GitHub Actions variable required for Cloudflare deployment.                                                                                                         |
+| Name                                 | File         | Online | Description                           |
+| ------------------------------------ | ------------ | ------ | ------------------------------------- |
+| `DATABASE_URL`                       | `.env.local` | ✓      | Pooled Neon connection string.        |
+| `DATABASE_URL_UNPOOLED`              | `.env.local` |        | Optional direct migration connection. |
+| `JWT_SECRET`                         | `.env.local` | ✓      | JWT signing secret.                   |
+| `GITHUB_TOKEN`                       | `.env.local` | ✓      | Optional GitHub API token.            |
+| `VERCEL_TOKEN`                       | -            | ✓      | Vercel deployment credential.         |
+| `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | -            | ✓      | Vercel project identifiers.           |
+| `CLOUDFLARE_API_TOKEN`               | -            | ✓      | Cloudflare deployment credential.     |
+| `CLOUDFLARE_ACCOUNT_ID`              | -            | ✓      | Cloudflare account identifier.        |
 
-Do not commit environment files or credentials. Test schema changes on a Neon branch before applying migrations to production.
+✓ marks values to configure online when the corresponding feature or provider is used; optional values are only needed when customizing the example. Configure `DATABASE_URL` and `JWT_SECRET` as Worker secrets for each Cloudflare environment and preview, or as Vercel server environment variables. Generate `JWT_SECRET` with `openssl rand -base64 32` or another secure generator; it must contain at least 32 bytes.
+
+`DATABASE_URL_UNPOOLED` is used for migrations and falls back to `DATABASE_URL`. Configure deployment credentials in [GitHub actions](#github-actions).
+
+Do not commit environment files or credentials or expose tokens to browser code. Test schema changes on a Neon branch before applying migrations to production.
 
 ### GitHub Actions
 

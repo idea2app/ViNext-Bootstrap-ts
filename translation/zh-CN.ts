@@ -18,7 +18,6 @@ export default {
   auth_username_invalid: '用户名须为 3–30 位字母、数字或下划线。',
   auth_password_invalid: '密码须为 8–128 位。',
   auth_invalid: '用户名或密码错误。',
-  auth_invalid_input: '用户名须为 3–30 位字母、数字或下划线，密码须为 8–128 位。',
   auth_user_exists: '该用户名已被注册。',
   auth_rate_limit: '尝试次数过多，请稍后再试。',
   auth_error: '认证失败，请重试。',

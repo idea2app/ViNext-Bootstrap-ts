@@ -218,6 +218,9 @@ importers:
       idea-react:
         specifier: ^3.0.0-rc.9
         version: 3.0.0-rc.9(core-js@3.52.0)(mobx-react@10.0.4(mobx@7.1.11)(react@19.3.1))(mobx@7.1.11)(react-dom@19.3.1(react@19.3.1))(react-element-to-jsx-string@18.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(typescript@7.1.2)
+      jose:
+        specifier: ^6.3.1
+        version: 6.3.1
       koajax:
         specifier: ^3.3.4
         version: 3.3.4(core-js@3.52.0)(typescript@7.1.2)
@@ -2363,6 +2366,9 @@ packages:
   jiti@2.7.0:
     resolution: {integrity: sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==}
     hasBin: true
+
+  jose@6.3.1:
+    resolution: {integrity: sha512-mk93iX+xGxYGLrE4ClUZQ7ejfBIr6BO8ZZJ0/sFHlMAA1lJJRkVTN1eOOf+OWHvX6d0yEAixxyPOE7P6oZhOEg==}
 
   js-tokens@10.0.3:
     resolution: {integrity: sha512-hnxC4JqFGFv1VxK/R5b7j+0IrrwQlaGkMk/QDe6Ft3J58/5EPrsIMuvjwoxGwtemG98IKH0XtgE1nBOxfImggA==}
@@ -4852,6 +4858,8 @@ snapshots:
       '@swc/helpers': 0.5.24
 
   jiti@2.7.0: {}
+
+  jose@6.3.1: {}
 
   js-tokens@10.0.3: {}
 

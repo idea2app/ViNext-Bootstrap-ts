@@ -1,8 +1,7 @@
-import { cookies } from 'next/headers';
 import { z } from 'zod';
 
 import { AuthError, AuthRequestError, InvalidAuthInputError } from '@/models/AuthError';
-import { authService } from '@/service/auth';
+import { authService } from '@/services/auth';
 
 const credentialsSchema = z.object({
   username: z.string().regex(/^[a-zA-Z0-9_]{3,30}$/),
@@ -30,8 +29,6 @@ export const POST = withAuthErrors(async (request, { params }) => {
   const { action } = await params;
 
   if (action === 'signOut') {
-    await authService.signOut((await cookies()).get(authService.sessionCookie)?.value);
-
     const cookieHeader = authService.sessionHeader(
       '',
       new URL(request.url).protocol === 'https:',

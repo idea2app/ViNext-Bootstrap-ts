@@ -2,7 +2,7 @@ import PaginationExample from './Client';
 import { cookies } from 'next/headers';
 
 import { AuthGuard } from '@/components/AuthGuard';
-import { authService } from '@/service/auth';
+import { authService } from '@/services/auth';
 import { pageMetadata } from '@/lib/metadata';
 import { createI18nStore } from '@/translation';
 import { defaultLocale, isLanguageCode } from '@/translation/constant';

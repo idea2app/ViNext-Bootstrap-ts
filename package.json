@@ -16,6 +16,7 @@
     "core-js": "^3.52.0",
     "drizzle-orm": "^0.45.4",
     "idea-react": "^3.0.0-rc.9",
+    "jose": "^6.3.1",
     "koajax": "^3.3.4",
     "lit": "^3.3.3",
     "marked": "^18.4.5",
@@ -72,7 +73,7 @@
   },
   "scripts": {
     "prepare": "husky",
-    "test": "lint-staged",
+    "test": "lint-staged  &&  node --test tests/*.test.ts",
     "dev": "vite dev",
     "build": "vite build",
     "start": "vinext start",

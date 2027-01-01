@@ -8,7 +8,7 @@ import { I18nProvider } from '@/components/I18nProvider';
 import { Container } from '@/components/Idea-React';
 import { MainNavigator } from '@/components/MainNavigator';
 import { PWAInstall } from '@/components/PWA';
-import { authService } from '@/service/auth';
+import { authService } from '@/services/auth';
 import { isLanguageCode } from '@/translation/constant';
 
 export const metadata: Metadata = {
