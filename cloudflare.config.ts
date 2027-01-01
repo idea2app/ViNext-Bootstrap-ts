@@ -18,6 +18,7 @@ export default defineConfig({
       IMAGES: bindings.images(),
       DATABASE_URL: bindings.secret(),
       JWT_SECRET: bindings.secret(),
+      WEBAUTHN_ORIGIN: bindings.secret(),
     },
   })),
 });
