@@ -1,10 +1,13 @@
 node_modules
 .env*.local
+.dev.vars*
 .next
 next-env.d.ts
 tsconfig.tsbuildinfo
 /dist/
 .vinext/
 .cloudflare/
+.wrangler/
 .output/
 .vercel/
+.neon

@@ -56,17 +56,38 @@ pnpm dev
 
 Open http://localhost:5173 with your browser to see the result.
 
+### Internationalization
+
 You can start editing the home page by modifying `app/[lang]/page.tsx`. The page auto-updates as you edit the file.
+
+The examples are available under `/en-US`, `/zh-CN`, and `/zh-TW`. Requests without a language prefix are redirected according to `Accept-Language`.
+
+### MDX articles
+
+Articles live under `articles/`, with each Markdown or MDX file's assets in a same-named directory beside it. Article routes and the index are discovered at build time, so the content remains usable by other static-site generators.
+
+### PWA installation
+
+Production builds include a service worker and Web app manifest for PWA installation.
+
+### API routes
 
 [API routes][24] can be accessed on http://localhost:5173/api/hello. This endpoint can be edited in `app/api/hello/route.ts`.
 
 The `app/api` directory is mapped to `/api/*`. Route handlers are defined in `route.ts` files.
 
-The examples are available under `/en-US`, `/zh-CN`, and `/zh-TW`. Requests without a language prefix are redirected according to `Accept-Language`.
+#### Authentication
 
-Articles live under `articles/`, with each Markdown or MDX file's assets in a same-named directory beside it. Article routes and the index are discovered at build time, so the content remains usable by other static-site generators.
+The pagination example requires sign-up or sign-in with a username and password. Its authentication endpoints are `/api/auth/signUp`, `/api/auth/signIn`, and `/api/auth/signOut`. It stores users and rate limits in Neon Postgres via Drizzle and keeps a signed JWT in an HttpOnly cookie. After linking the Neon project and pulling its variables into `.env.local`, configure `JWT_SECRET` and apply the checked-in initial migration to an empty database before running the app:
 
-Production builds include a service worker and web app manifest for PWA installation.
+```shell
+pnpx neon@latest deploy
+pnpm exec drizzle-kit migrate
+```
+
+The authentication flow is a simple example, not a complete production identity system. Signing out clears the browser cookie but does not revoke a copied token, which remains valid until it expires after seven days. Rotating `JWT_SECRET` invalidates all existing tokens. It does not provide password recovery or account administration.
+
+### Third-party services
 
 The repository examples use the public GitHub API and are subject to its rate limits. The editor uploads selected images to the public Escuela JS demo upload service; do not use it for private images.
 
@@ -80,6 +101,25 @@ To learn more about ViNext and the App Router, take a look at the following reso
 You can check out [the ViNext GitHub repository][27] - your feedback and contributions are welcome!
 
 ## Deployment
+
+### Environment variables
+
+| Name                                 | File         | Online | Description                           |
+| ------------------------------------ | ------------ | ------ | ------------------------------------- |
+| `DATABASE_URL`                       | `.env.local` | ✓      | Pooled Neon connection string.        |
+| `DATABASE_URL_UNPOOLED`              | `.env.local` |        | Optional direct migration connection. |
+| `JWT_SECRET`                         | `.env.local` | ✓      | JWT signing secret.                   |
+| `GITHUB_TOKEN`                       | `.env.local` | ✓      | Optional GitHub API token.            |
+| `VERCEL_TOKEN`                       | -            | ✓      | Vercel deployment credential.         |
+| `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | -            | ✓      | Vercel project identifiers.           |
+| `CLOUDFLARE_API_TOKEN`               | -            | ✓      | Cloudflare deployment credential.     |
+| `CLOUDFLARE_ACCOUNT_ID`              | -            | ✓      | Cloudflare account identifier.        |
+
+✓ marks values to configure online when the corresponding feature or provider is used; optional values are only needed when customizing the example. Configure `DATABASE_URL` and `JWT_SECRET` as Worker secrets for each Cloudflare environment and preview, or as Vercel server environment variables. Generate `JWT_SECRET` with `openssl rand -base64 32` or another secure generator; it must contain at least 32 bytes.
+
+`DATABASE_URL_UNPOOLED` is used for migrations and falls back to `DATABASE_URL`. Configure deployment credentials in [GitHub actions](#github-actions).
+
+Do not commit environment files or credentials or expose tokens to browser code. Test schema changes on a Neon branch before applying migrations to production.
 
 ### GitHub Actions
 
@@ -106,7 +146,7 @@ pnpm deploy
 
 - `pnpm dev` starts the ViNext dev server.
 - `pnpm build` builds the Cloudflare Worker output.
-- `pnpm start` previews the built Worker locally.
+- `pnpm start` starts the Production server locally.
 - `pnpm deploy` deploys the Cloudflare Worker.
 
 [1]: https://react.dev/
