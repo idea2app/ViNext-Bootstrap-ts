@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "github-repositories",
+      "type": "skill-md",
+      "description": "Browse idea2app's public GitHub repositories with the authenticated MCP pagination tool. Use when listing repositories, their descriptions, languages, or star counts.",
+      "url": "/.well-known/agent-skills/github-repositories/SKILL.md",
+      "digest": "sha256:f7905c67052334bfd3e02dc5c27e082c047df7f100a75f9d26f4861a0662fdcd"
+    }
+  ]
+}

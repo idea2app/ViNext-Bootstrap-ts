@@ -1,0 +1,12 @@
+# ViNext Bootstrap TypeScript
+
+> A TypeScript, React, MobX and ViNext application with examples and an authenticated MCP server.
+
+## Agent interfaces
+
+- [GitHub repository skill](/.well-known/agent-skills/github-repositories/SKILL.md): Instructions for browsing public idea2app repositories.
+- [Agent skills index](/.well-known/agent-skills/index.json): Discover available skills.
+- [MCP server card](/.well-known/mcp/server-card.json): MCP endpoint and protocol metadata.
+- [OAuth protected resource metadata](/.well-known/oauth-protected-resource): Discover the MCP authorization server.
+
+The MCP endpoint is `/api/mcp`. OAuth authorization requires an existing account and user consent.

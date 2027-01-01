@@ -12,3 +12,38 @@ export const authAttempts = pgTable('auth_attempts', {
   count: integer().notNull(),
   expiresAt: timestamp({ withTimezone: true }).notNull(),
 });
+
+export const oauthClients = pgTable('oauth_clients', {
+  id: text().primaryKey(),
+  name: text().notNull(),
+  redirectUris: text().array().notNull(),
+  createdAt: timestamp({ withTimezone: true }).notNull(),
+});
+
+export const oauthCodes = pgTable('oauth_codes', {
+  hash: text().primaryKey(),
+  clientId: text()
+    .notNull()
+    .references(() => oauthClients.id),
+  username: text()
+    .notNull()
+    .references(() => users.username),
+  resource: text().notNull(),
+  redirectUri: text().notNull(),
+  challenge: text().notNull(),
+  expiresAt: timestamp({ withTimezone: true }).notNull(),
+});
+
+export const oauthTokens = pgTable('oauth_tokens', {
+  accessHash: text().primaryKey(),
+  refreshHash: text().unique(),
+  clientId: text()
+    .notNull()
+    .references(() => oauthClients.id),
+  username: text()
+    .notNull()
+    .references(() => users.username),
+  resource: text().notNull(),
+  accessExpiresAt: timestamp({ withTimezone: true }).notNull(),
+  refreshExpiresAt: timestamp({ withTimezone: true }),
+});

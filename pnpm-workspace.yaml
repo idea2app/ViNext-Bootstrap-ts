@@ -4,3 +4,5 @@ allowBuilds:
   core-js: false
   esbuild: true
   workerd: true
+patchedDependencies:
+  mobx-github@0.7.1: patches/mobx-github@0.7.1.patch

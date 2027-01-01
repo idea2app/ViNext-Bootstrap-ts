@@ -15,6 +15,17 @@ export const metadata: Metadata = {
   title: 'ViNext Bootstrap TypeScript',
   description: 'ViNext, Bootstrap, and Idea React examples',
   manifest: '/manifest.json',
+  authors: [{ name: 'idea2app', url: 'https://github.com/idea2app' }],
+};
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareSourceCode',
+  name: 'ViNext Bootstrap TypeScript',
+  description: 'A TypeScript application scaffold using ViNext, React, MobX, and Bootstrap.',
+  codeRepository: 'https://github.com/idea2app/ViNext-Bootstrap-ts',
+  programmingLanguage: 'TypeScript',
+  author: { '@type': 'Organization', name: 'idea2app', url: 'https://github.com/idea2app' },
 };
 
 export default async function RootLayout({
@@ -32,6 +43,12 @@ export default async function RootLayout({
   return (
     <html lang={lang}>
       <head>
+        <link rel="alternate" type="text/plain" href="/llms.txt" title="Agent documentation" />
+        <link rel="mcp" href="/.well-known/mcp/server-card.json" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
         <link
           rel="stylesheet"
           href="https://unpkg.com/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css"
