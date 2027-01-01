@@ -38,7 +38,7 @@ export class AuthService {
         dkLen: 32,
       }),
     );
-  async getSession(token?: string) {
+  async getIdentity(token?: string) {
     if (!token) return null;
 
     const key = this.signingKey;
@@ -49,7 +49,7 @@ export class AuthService {
         maxTokenAge: this.sessionDuration,
       });
       return payload.sub && typeof payload.username === 'string'
-        ? { username: payload.username }
+        ? { id: payload.sub, username: payload.username }
         : null;
     } catch (error) {
       if (error instanceof errors.JOSEError) return null;
@@ -58,8 +58,22 @@ export class AuthService {
     }
   }
 
+  async getSession(token?: string) {
+    const identity = await this.getIdentity(token);
+    return identity ? { username: identity.username } : null;
+  }
+
+  async signSession(userId: string, username: string) {
+    return new SignJWT({ username })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setSubject(userId)
+      .setIssuedAt()
+      .setExpirationTime(`${this.sessionDuration}s`)
+      .sign(this.signingKey);
+  }
+
   async authenticate(action: 'signUp' | 'signIn', username: string, password: string) {
-    const key = this.signingKey;
+    void this.signingKey;
     const now = new Date();
     const expiresAt = new Date(now.getTime() + 10 * Minute);
     const [attempt] = await database
@@ -106,12 +120,7 @@ export class AuthService {
     }
     await database.delete(authAttempts).where(eq(authAttempts.username, username));
 
-    const token = await new SignJWT({ username })
-      .setProtectedHeader({ alg: 'HS256' })
-      .setSubject(userId)
-      .setIssuedAt()
-      .setExpirationTime(`${this.sessionDuration}s`)
-      .sign(key);
+    const token = await this.signSession(userId, username);
     return { token } as const;
   }
 

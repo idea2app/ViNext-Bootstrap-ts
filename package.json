@@ -12,6 +12,8 @@
     "@neon/env": "^2.2.3",
     "@neondatabase/serverless": "^1.2.2",
     "@noble/hashes": "^2.5.1",
+    "@simplewebauthn/browser": "14.2.0",
+    "@simplewebauthn/server": "14.2.1",
     "@vinext/cloudflare": "latest",
     "core-js": "^3.52.0",
     "drizzle-orm": "^0.45.4",
