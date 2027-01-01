@@ -1,43 +1,34 @@
 import { HTTPError } from 'koajax';
+import { BaseModel, toggle } from 'mobx-restful';
 
+import { authErrorFromResponse } from './AuthError';
 import { ownClient } from './Base';
 
-export type AuthError =
-  'auth_invalid' | 'auth_invalid_input' | 'auth_user_exists' | 'auth_rate_limit' | 'auth_error';
-
-const authErrors: AuthError[] = [
-  'auth_invalid',
-  'auth_invalid_input',
-  'auth_user_exists',
-  'auth_rate_limit',
-  'auth_error',
-];
-
-export class AuthModel {
+export class AuthModel extends BaseModel {
+  @toggle('uploading')
   async signOut() {
-    await ownClient.post('auth/signOut');
+    await this.request('signOut');
   }
 
-  async authenticate(
-    username: string,
-    password: string,
-    signingUp: boolean,
-  ): Promise<AuthError | undefined> {
-    try {
-      await ownClient.post(`auth/${signingUp ? 'signUp' : 'signIn'}`, {
-        username,
-        password,
-      });
-    } catch (error) {
-      if (
-        !(error instanceof HTTPError) ||
-        (error.response.status !== 400 && error.response.status !== 429)
-      )
-        throw error;
+  @toggle('uploading')
+  async authenticate(username: string, password: string, signingUp: boolean) {
+    await this.request(signingUp ? 'signUp' : 'signIn', { username, password });
+  }
 
-      const body: unknown = error.response.body;
+  private async request(
+    action: 'signUp' | 'signIn' | 'signOut',
+    credentials?: Record<'username' | 'password', string>,
+  ) {
+    try {
+      await ownClient.post(`auth/${action}`, credentials);
+    } catch (error) {
+      if (!(error instanceof HTTPError)) throw error;
+
+      const { body } = error.response;
       const code = body && typeof body === 'object' && 'error' in body ? body.error : undefined;
-      return authErrors.find(item => item === code) ?? 'auth_error';
+      const authError = authErrorFromResponse(code, error.response.status);
+
+      throw authError || error;
     }
   }
 }

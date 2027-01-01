@@ -56,13 +56,27 @@ pnpm dev
 
 Open http://localhost:5173 with your browser to see the result.
 
+### Internationalization
+
 You can start editing the home page by modifying `app/[lang]/page.tsx`. The page auto-updates as you edit the file.
+
+The examples are available under `/en-US`, `/zh-CN`, and `/zh-TW`. Requests without a language prefix are redirected according to `Accept-Language`.
+
+### MDX articles
+
+Articles live under `articles/`, with each Markdown or MDX file's assets in a same-named directory beside it. Article routes and the index are discovered at build time, so the content remains usable by other static-site generators.
+
+### PWA installation
+
+Production builds include a service worker and Web app manifest for PWA installation.
+
+### API routes
 
 [API routes][24] can be accessed on http://localhost:5173/api/hello. This endpoint can be edited in `app/api/hello/route.ts`.
 
 The `app/api` directory is mapped to `/api/*`. Route handlers are defined in `route.ts` files.
 
-The examples are available under `/en-US`, `/zh-CN`, and `/zh-TW`. Requests without a language prefix are redirected according to `Accept-Language`.
+#### Authentication
 
 The pagination example requires sign-up or sign-in with a username and password. Its authentication endpoints are `/api/auth/signUp`, `/api/auth/signIn`, and `/api/auth/signOut`. It stores users and sessions in Neon Postgres via Drizzle. After linking the Neon project and pulling its variables into `.env.local`, apply the checked-in migrations before running the app:
 
@@ -71,13 +85,9 @@ pnpx neon@latest deploy
 pnpm exec drizzle-kit migrate
 ```
 
-The application uses `DATABASE_URL` for pooled connections; migrations prefer `DATABASE_URL_UNPOOLED`. For Cloudflare Workers, configure `DATABASE_URL` as a Worker secret; for Vercel, configure it as a server environment variable. Do not commit the environment files or credentials. Test schema changes on a Neon branch before applying migrations to production.
-
 The authentication flow is a simple example, not a complete production identity system. Signed-in users can sign out from the navigation menu. It does not provide password recovery or account administration.
 
-Articles live under `articles/`, with each Markdown or MDX file's assets in a same-named directory beside it. Article routes and the index are discovered at build time, so the content remains usable by other static-site generators.
-
-Production builds include a service worker and web app manifest for PWA installation.
+### Third-party services
 
 The repository examples use the public GitHub API and are subject to its rate limits. The editor uploads selected images to the public Escuela JS demo upload service; do not use it for private images.
 
@@ -92,6 +102,24 @@ You can check out [the ViNext GitHub repository][27] - your feedback and contrib
 
 ## Deployment
 
+### Environment variables
+
+| Name                                 | File         | Description                                                                                                                                                         |
+| ------------------------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                       | `.env.local` | Required at startup. Use the pooled Neon connection string; configure it as a Worker secret for each Cloudflare preview or as a Vercel server environment variable. |
+| `DATABASE_URL_UNPOOLED`              | `.env.local` | Optional direct Neon connection string for migrations; falls back to `DATABASE_URL`.                                                                                |
+| `NEXT_PUBLIC_SITE_NAME`              | `.env.local` | Optional site name; defaults to `ViNext Bootstrap`.                                                                                                                 |
+| `NEXT_PUBLIC_SITE_SUMMARY`           | `.env.local` | Optional site summary; currently declared but unused.                                                                                                               |
+| `GITHUB_TOKEN`                       | `.env.local` | Optional GitHub API token. Do not expose a credential to browser code or commit it.                                                                                 |
+| `VERCEL_URL`                         | -            | Deployment hostname, supplied by Vercel.                                                                                                                            |
+| `VERCEL`                             | -            | Set by Vercel or the deployment workflow to select the Vercel build.                                                                                                |
+| `VERCEL_TOKEN`                       | -            | GitHub Actions secret required for Vercel deployment.                                                                                                               |
+| `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | -            | GitHub Actions variables required for Vercel deployment.                                                                                                            |
+| `CLOUDFLARE_API_TOKEN`               | -            | GitHub Actions secret required for Cloudflare deployment.                                                                                                           |
+| `CLOUDFLARE_ACCOUNT_ID`              | -            | GitHub Actions variable required for Cloudflare deployment.                                                                                                         |
+
+Do not commit environment files or credentials. Test schema changes on a Neon branch before applying migrations to production.
+
 ### GitHub Actions
 
 The deployment workflow runs on branch pushes and manual dispatches. It deploys the default branch to production and other branches to previews. Each provider runs independently when all of its credentials are configured:
@@ -100,9 +128,6 @@ The deployment workflow runs on branch pushes and manual dispatches. It deploys 
 - Cloudflare Workers: add the `CLOUDFLARE_API_TOKEN` secret and set `CLOUDFLARE_ACCOUNT_ID` as a repository variable. The token must have permission to deploy Workers and previews to that account.
 
 Missing credentials skip only that provider.
-For a branch with an open pull request, deployment results are published in one
-comment that is updated on subsequent pushes. Failed or skipped deployments
-are reported alongside successful preview links.
 
 ### Vercel
 
@@ -120,7 +145,7 @@ pnpm deploy
 
 - `pnpm dev` starts the ViNext dev server.
 - `pnpm build` builds the Cloudflare Worker output.
-- `pnpm start` invokes `vinext start`; use `pnpm exec vite preview` to preview a Cloudflare Worker build.
+- `pnpm start` starts the Production server locally.
 - `pnpm deploy` deploys the Cloudflare Worker.
 
 [1]: https://react.dev/

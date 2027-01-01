@@ -1,7 +1,3 @@
-import { drizzle } from "drizzle-orm/neon-http";
+import { drizzle } from 'drizzle-orm/neon-http';
 
-export function database() {
-  const url = process.env.DATABASE_URL;
-  if (!url) throw new Error("DATABASE_URL is not configured.");
-  return drizzle(url);
-}
+export const database = drizzle(process.env.DATABASE_URL!);

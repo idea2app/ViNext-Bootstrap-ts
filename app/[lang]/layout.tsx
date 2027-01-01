@@ -56,8 +56,9 @@ export default async function RootLayout({
           </div>
 
           <Container as="footer" className="py-4 text-center text-body-secondary">
+            Powered by
             <a href="https://vercel.com" target="_blank" rel="noreferrer">
-              Powered by Vercel
+              Vercel
             </a>
             {' & '}
             <a href="https://cloudflare.com" target="_blank" rel="noreferrer">

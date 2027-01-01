@@ -22,6 +22,20 @@
 
 组件与模型遵循 AOP、单一职责和关注点分离；跨组件或横切行为优先复用既有模型、服务及框架组合机制。
 
+### 严格禁忌
+
+除非上游库只暴露 Hooks API，否则全仓库严禁使用 Hooks，包括 React hooks、自定义 hooks 和第三方 hooks。必须使用时，仅在接入该上游 API 所需的范围内使用。
+
+依据（用户原话）：
+
+> React/Next.js 咋这么设计服务端组件？破坏了原来同步组件的语义！子节点就应该给父节点全权控制！
+>
+> 这种语义 break change 是哪个自作聪明的人写的 RFC？！
+>
+> 同一套框架中写起来、看起来一样，运行起来不一样，这就是给开发者挖坑！！！
+>
+> 还有 React hooks！让同步函数这种一次性运行的无状态语言结构，在书写无闭包的情况下学对象保持状态？！同一项目反复切换思维方式，浪费了开发者多少时间！！！
+
 ### 只依赖 Props 的组件
 
 仅依赖 props 的组件负责把输入呈现为 UI，不持有内部状态，也不承载复杂业务流程。
@@ -33,16 +47,14 @@ export interface MyComponentProps {
   message: string;
 }
 
-export const MyComponent: FC<MyComponentProps> = ({ message }) => (
-  <div>{message}</div>
-);
+export const MyComponent: FC<MyComponentProps> = ({ message }) => <div>{message}</div>;
 
 MyComponent.displayName = 'MyComponent';
 ```
 
 ### 依赖 State 的组件
 
-内部状态仅用于该组件所需的交互。需要状态、行为或生命周期时使用 MobX 类组件和 Stage 3 装饰器；避免把业务状态与异步流程堆积在 React hooks 中。
+内部状态仅用于该组件所需的交互。需要状态、行为或生命周期时使用 MobX 类组件和 Stage 3 装饰器。
 
 ```tsx
 import { action, observable } from 'mobx';
@@ -132,10 +144,7 @@ export class MyComponent extends ObservedComponent<MyComponentProps> {
   }
 
   @on('click', 'td')
-  handleClick(
-    event: MouseEvent<HTMLTableCellElement>,
-    target: HTMLTableCellElement,
-  ) {
+  handleClick(event: MouseEvent<HTMLTableCellElement>, target: HTMLTableCellElement) {
     console.log('TD clicked', event, target);
   }
 

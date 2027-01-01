@@ -15,44 +15,43 @@ export default class UserMenu extends Component<{ username: string }> {
 
   store = new AuthModel();
 
-  @observable accessor pending = false;
-  @observable accessor failed = false;
+  @observable accessor errorMessage = '';
 
   @action
-  setResult(pending: boolean, failed = false) {
-    this.pending = pending;
-    this.failed = failed;
-  }
+  setErrorMessage = (message: string) => (this.errorMessage = message);
 
   select = async (value: string | string[]) => {
-    if (value !== 'signOut' || this.pending) return;
+    if (value !== 'signOut' || this.store.uploading) return;
 
-    this.setResult(true);
+    this.setErrorMessage('');
     try {
       await this.store.signOut();
       window.location.reload();
     } catch (error) {
       console.error('Sign out failed:', error);
-      this.setResult(false, true);
+      this.setErrorMessage(this.context!.t('auth_signOut_error'));
     }
   };
 
   render() {
-    const { t } = this.context!;
+    const { t } = this.context!,
+      { username } = this.props,
+      { uploading } = this.store,
+      { errorMessage } = this;
 
     return (
       <div>
         <ButtonCombobox
           name="user"
           aria-label={t('auth_user')}
-          placeholder={this.props.username}
+          placeholder={username}
           value=""
-          disabled={this.pending}
+          disabled={uploading > 0}
           onChange={this.select}
         >
           <ComboboxOption value="signOut">{t('auth_signOut')}</ComboboxOption>
         </ButtonCombobox>
-        {this.failed && <Alert theme="danger">{t('auth_signOut_error')}</Alert>}
+        {errorMessage && <Alert theme="danger">{errorMessage}</Alert>}
       </div>
     );
   }
